@@ -2,7 +2,7 @@
  * charts.js — página "Estatísticas" (Chart.js) e gráficos reutilizados na "Visão geral".
  *
  * Todos os números vêm de Repo.registros (nada fictício). Gráficos que dependem de campos
- * inexistentes na planilha (ex.: secretaria/órgão) exibem um aviso de indisponibilidade.
+ * inexistentes na planilha exibem um aviso de indisponibilidade.
  * Clicar em uma barra/fatia abre a Pesquisa já filtrada.
  */
 (function () {
@@ -228,10 +228,6 @@
           <section class="card chart-card"><h3>Distribuição por situação</h3><p class="hint">Conforme a lista do Trello</p><div class="chart-box" style="height:300px"><canvas id="ch-situacao"></canvas></div></section>
           <section class="card chart-card wide"><h3>Ranking de bairros</h3><p class="hint">15 bairros com mais indicações</p><div class="chart-box"><canvas id="ch-bairro-rank"></canvas></div></section>
           <section class="card chart-card wide"><h3>Distribuição por assunto (subcategoria)</h3><p class="hint">Campo SUBCATEGORIA da planilha; “Não informado” = indicações sem subcategoria</p><div class="chart-box"><canvas id="ch-subcat"></canvas></div></section>
-          <section class="card chart-card wide unavailable">
-            <h3>Distribuição por secretaria ou órgão</h3>
-            <div class="chart-empty static"><strong>Indisponível nesta base.</strong><br>A planilha exportada do Trello não possui um campo de secretaria/órgão responsável, e a plataforma não inventa dados. Se esse campo for criado no Trello (Amazing Fields), este gráfico poderá ser ativado.</div>
-          </section>
         </div>`;
       const ids = { ano: 's-ano', de: 's-de', ate: 's-ate', bairro: 's-bairro', situacao: 's-situacao', subcategoria: 's-subcategoria' };
       Object.entries(ids).forEach(([k, id]) => $('#' + id).addEventListener('change', () => { this.filtros[k] = $('#' + id).value; this.atualizar(); }));

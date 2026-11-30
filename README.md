@@ -8,7 +8,7 @@ Aplicação web estática (HTML, CSS e JavaScript puro) para consultar, pesquisa
 index.html
 css/style.css            variáveis de cor no topo (:root)
 assets/logo.png          logomarca oficial (sem alterações), favicon.svg
-vendor/                  Chart.js 4 e PapaParse 5 (locais, sem CDN)
+vendor/                  Chart.js 4, PapaParse 5, jsPDF e AutoTable (locais, sem CDN)
 js/
   config.js              ÚNICO lugar de configuração (URL do mapa, adaptador de dados…)
   utils.js               funções auxiliares
@@ -20,6 +20,9 @@ js/
   search.js              pesquisa, filtros, tabela e detalhamento
   charts.js              gráficos (Chart.js) e página Estatísticas
   map.js                 página Mapa (iframe)
+  report.js              página Relatórios (filtros e configuração)
+  report-pdf.js          montagem do PDF (jsPDF + AutoTable)
+  logo-data.js           logomarca embutida para uso nos PDFs
   admin.js               interface da Administração
   app.js                 navegação e Visão geral
 docs/MIGRACAO.md         plano de migração para HostGator (PHP + MySQL)
@@ -43,6 +46,10 @@ python3 -m http.server 8000     # depois acesse http://localhost:8000
 
 Todos os caminhos são relativos e as bibliotecas estão na pasta `vendor/`, então funciona em subpasta sem ajustes.
 
+## Relatórios em PDF
+
+Em **Relatórios**, filtre por bairro (vários), subcategoria (várias), situação, período (data de protocolo ou de ingresso no SISCAM) e palavra-chave; escolha quais seções entram, o título, o texto de abertura (ou deixe o automático) e a ordem da relação. O PDF (A4, no modelo do mandato, sem mapa) é gerado no navegador, com pré-visualização e download.
+
 ## Configurar o mapa
 
 Em `js/config.js`, preencha `mapaIframeUrl` com a URL de incorporação do seu Google My Maps (`https://www.google.com/maps/d/embed?mid=...`). O mapa precisa estar público ou com link compartilhável. Enquanto estiver vazio, a página Mapa mostra as instruções.
@@ -60,7 +67,7 @@ Regras: cada registro é identificado pelo **link do cartão do Trello** (único
 
 - Os dados ficam **no navegador** de quem importou; não são compartilhados entre computadores/usuários. Limpar dados do site apaga a base (exporte CSV como backup).
 - **Não há login** nem controle de acesso, e a plataforma não simula um. Qualquer pessoa com o link vê a interface (a base só existe no navegador de quem importou).
-- Não há campo de **secretaria/órgão** no CSV: o gráfico correspondente aparece como indisponível. Também não há **região** nem **população/votos por bairro** (esses dados do Looker Studio vinham de outras fontes).
+- O CSV não traz **região** nem **população/votos por bairro** (esses dados do Looker Studio vinham de outras fontes).
 - As colunas Latitude/Longitude/Address/Location vêm **vazias** do Trello; por isso o mapa é por iframe. Um mapa próprio exigiria geocodificar `ENDEREÇO MAPS`.
 
 ## Pronto para migrar para PHP + MySQL

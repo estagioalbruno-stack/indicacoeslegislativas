@@ -72,7 +72,7 @@
             <div class="results-opts">
               <label>Ordenar por
                 <select id="f-ordem">
-                  <option value="data">Data de ingresso</option><option value="numero">Número</option>
+                  <option value="data">Data de protocolo</option><option value="numero">Número</option>
                   <option value="bairro">Bairro</option><option value="situacao">Situação</option>
                   <option value="progresso">Progresso</option>
                 </select>
@@ -84,7 +84,7 @@
             </div>
           </div>
           <div class="table-wrap"><table class="tbl" id="tbl">
-            <thead><tr><th>Nº</th><th>Indicação</th><th>Bairro</th><th>Situação</th><th>Ingresso</th><th>Progresso</th></tr></thead>
+            <thead><tr><th>Nº</th><th>Indicação</th><th>Bairro</th><th>Situação</th><th>Protocolo</th><th>Progresso</th></tr></thead>
             <tbody></tbody></table></div>
           <div class="pager" id="pager"></div>
         </section>`;
@@ -142,7 +142,7 @@
       const { ordem, dir } = this.estado, m = dir === 'asc' ? 1 : -1;
       const cmpTxt = (a, b) => String(a || '').localeCompare(String(b || ''), 'pt-BR', { numeric: true });
       const key = {
-        data: r => r.dataSiscam || r.dataProtocolo || '',
+        data: r => r.dataProtocolo || '',
         numero: r => +r.controle || 0,
         bairro: r => r.bairro, situacao: r => r.situacao,
         progresso: r => r.progresso == null ? -1 : r.progresso
@@ -185,7 +185,7 @@
             <td class="titulo"><span class="t">${esc(r.titulo)}</span>${r.ementa ? `<span class="sub">${esc(r.ementa.slice(0, 130))}${r.ementa.length > 130 ? '…' : ''}</span>` : ''}</td>
             <td>${esc(r.bairro || '—')}${r.subcategoria ? `<span class="sub">${esc(r.subcategoria)}</span>` : ''}</td>
             <td>${Search.chipSituacao(r.situacao)}</td>
-            <td class="nowrap">${fmtDate(r.dataSiscam || r.dataProtocolo)}${r.siscam ? `<span class="sub">SISCAM ${esc(r.siscam)}</span>` : ''}</td>
+            <td class="nowrap">${r.dataProtocolo ? fmtDate(r.dataProtocolo) : '—'}${r.processo ? `<span class="sub">Proc. ${esc(r.processo)}</span>` : ''}</td>
             <td>${Search.barraProgresso(r.progresso)}</td>
           </tr>`).join('');
       }

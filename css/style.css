@@ -122,7 +122,7 @@ pre { background: #0B2540; color: #E8F1FA; padding: 12px 14px; border-radius: 10
 .hero-search { display: flex; gap: 8px; max-width: 560px; }
 .hero-search input { flex: 1; font: inherit; padding: 13px 16px; border: 1px solid #C9D3DC; border-radius: 10px; background: #fff; min-width: 0; }
 
-.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
 .kpi { background: #fff; border: 1px solid var(--linha); border-radius: var(--raio); padding: 16px 18px; box-shadow: var(--sombra); border-top: 4px solid var(--azul); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .k-verde { border-top-color: var(--verde); } .k-amarelo { border-top-color: var(--amarelo); } .k-cinza { border-top-color: #B6C0CA; } .k-azul2 { border-top-color: var(--azul-2); }
 .kpi-l { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-3); font-weight: 600; }
@@ -268,6 +268,29 @@ select:focus, input:focus { border-color: var(--verde); outline: 0; box-shadow: 
 .inc.has .inc-n { background: var(--amarelo-claro); color: #6B4E00; }
 .inc-list { margin: 0; padding: 6px 14px 14px 36px; font-size: .88rem; max-height: 240px; overflow: auto; }
 
+/* ---------- Relatórios ---------- */
+.rep-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+.rep-grid .card { margin-bottom: 20px; }
+.rep-side { position: sticky; top: 16px; border-top: 4px solid var(--verde); }
+.rep-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
+.rep-fields .wide, .rep-fields .ms:first-child { grid-column: 1 / -1; }
+.rep-fields .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+textarea.inp { font: inherit; resize: vertical; }
+.ms .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ms .chip button { border: 0; background: transparent; cursor: pointer; margin-left: 6px; color: var(--texto-3); font-size: .8rem; padding: 0; }
+.ms .chip button:hover { color: var(--erro); }
+fieldset.checks { border: 1px solid var(--linha); border-radius: 10px; padding: 10px 14px; display: grid; gap: 8px; }
+fieldset.checks legend { font-size: .78rem; font-weight: 600; color: var(--texto-2); padding: 0 6px; }
+label.ck { flex-direction: row; align-items: center; gap: 8px; font-size: .9rem; font-weight: 500; color: var(--texto); }
+label.ck input { width: 17px; height: 17px; accent-color: var(--verde); }
+.rep-n { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.rep-n b { font-size: 2.2rem; color: var(--azul); line-height: 1; }
+.rep-n span { color: var(--texto-2); }
+.rep-sit { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; font-size: .9rem; }
+.rep-sit .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+.small { font-size: .8rem; }
+.rep-frame { width: 100%; height: min(80vh, 900px); border: 1px solid var(--linha); border-radius: 10px; background: #EEF1F4; }
+
 /* ---------- Mapa ---------- */
 .map-card { padding: 10px; }
 .map-frame { position: relative; width: 100%; height: clamp(420px, 72vh, 820px); border-radius: 10px; overflow: hidden; background: #E9EEF2; }
@@ -283,7 +306,6 @@ select:focus, input:focus { border-color: var(--verde); outline: 0; box-shadow: 
 
 /* ---------- Responsivo ---------- */
 @media (max-width: 1100px) {
-  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .filters-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .main { padding: 26px 24px; }
 }
@@ -300,6 +322,9 @@ select:focus, input:focus { border-color: var(--verde); outline: 0; box-shadow: 
   .hero h1 { font-size: 1.5rem; }
   .filters-grid, .filters-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dl { grid-template-columns: 1fr; }
+  .rep-grid { grid-template-columns: 1fr; }
+  .rep-side { position: static; }
+  .rep-fields { grid-template-columns: 1fr; }
   .summary.mini { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 560px) {

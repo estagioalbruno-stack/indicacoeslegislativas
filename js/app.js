@@ -10,6 +10,7 @@
     pesquisa: { page: 'page-pesquisa', titulo: 'Pesquisa' },
     mapa: { page: 'page-mapa', titulo: 'Mapa' },
     estatisticas: { page: 'page-estatisticas', titulo: 'Estatísticas' },
+    relatorios: { page: 'page-relatorios', titulo: 'Relatórios' },
     admin: { page: 'page-admin', titulo: 'Administração' }
   };
   const FILTROS_URL = ['q', 'numero', 'ano', 'bairro', 'situacao', 'subcategoria', 'membro', 'de', 'ate'];
@@ -19,7 +20,7 @@
 
     async boot() {
       try {
-        Search.init(); Charts.initPagina(); MapaPage.init(); Admin.init(); this.initVisao();
+        Search.init(); Charts.initPagina(); MapaPage.init(); Report.init(); Admin.init(); this.initVisao();
         await Repo.init();
       } catch (e) {
         console.error(e);
@@ -38,6 +39,7 @@
     aoMudarBase(render = true) {
       Search.popularFiltros();
       Charts.popularFiltros();
+      Report.popularFiltros();
       this.renderVisao();
       Search.atualizar();
       Charts.atualizar();
@@ -123,7 +125,6 @@
         this.kpi('Por ano de ingresso', porAno.length ? `<span class="years">${porAno.map(a => `<span><em>${a.k}</em>${fmtNum(a.n)}</span>`).join('')}</span>` : '—',
           semAno ? `${fmtNum(semAno)} sem data de ingresso` : 'Data do SISCAM', 'k-verde') +
         this.kpi('Bairros contemplados', fmtNum(bairros.size), `${fmtNum(R.filter(r => !r.bairro).length)} indicações sem bairro informado`, 'k-amarelo') +
-        this.kpi('Secretarias / órgãos', '<span class="na">Indisponível</span>', 'A planilha não possui esse campo', 'k-cinza') +
         this.kpi('Última atualização', `<span class="sm">${Repo.ultimaAtualizacao ? fmtDateTimeNow(Repo.ultimaAtualizacao) : '—'}</span>`, urg ? `${urg} marcada(s) como urgente` : 'Última importação de CSV', 'k-azul2');
 
       Charts.evolucaoMensal('ov-mensal', R);
