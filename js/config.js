@@ -30,6 +30,20 @@ window.APP_CONFIG = {
    */
   listasIgnoradas: ['ESTATÍSTICAS', 'OUTROS'],
 
+  /**
+   * REGIÕES DO MUNICÍPIO. A região de cada indicação é derivada do campo BAIRRO (sem reimportar).
+   * Para mudar um bairro de região, edite as listas abaixo; se um bairro constar em duas regiões,
+   * vale a primeira da lista (ex.: Muriqui, citado em Pendotiba e em Leste, fica em Pendotiba).
+   */
+  regioes: [
+    { nome: 'Praias da Baía', cor: '#003366', bairros: ['Fátima', 'Boa Viagem', 'Cachoeira', 'Centro', 'Charitas', 'Gragoatá', 'Icaraí', 'Ingá', 'Jurujuba', 'Morro do Estado', 'Pé Pequeno', "Ponta d'Areia", 'Santa Rosa', 'São Domingos', 'São Francisco', 'Viradouro', 'Vital Brazil'] },
+    { nome: 'Norte', cor: '#1E8A4F', bairros: ['Baldeador', 'Barreto', 'Caramujo', 'Cubango', 'Engenhoca', 'Fonseca', 'Ilha da Conceição', 'Santa Bárbara', 'Santana', 'São Lourenço', 'Tenente Jardim', 'Viçoso Jardim'] },
+    { nome: 'Pendotiba', cor: '#F2B705', bairros: ['Badu', 'Cantagalo', 'Ititioca', 'Largo da Batalha', 'Maceió', 'Maria Paula', 'Matapaca', 'Muriqui', 'Sapê', 'Vila Progresso'] },
+    { nome: 'Oceânica', cor: '#2F6AA3', bairros: ['Cafubá', 'Camboinhas', 'Engenho do Mato', 'Itacoatiara', 'Itaipu', 'Jacaré', 'Jardim Imbuí', 'Maravista', 'Piratininga', 'Santo Antônio', 'Serra Grande'] },
+    { nome: 'Leste', cor: '#5DB07F', bairros: ['Rio do Ouro', 'Várzea das Moças', 'Muriqui'] }
+  ],
+  regiaoNaoClassificada: 'Não classificada', // bairro informado que não consta em nenhuma região
+
   /** Rótulo da lista do Trello -> situação exibida. Listas novas aparecem como estão no Trello. */
   situacaoRotulos: {
     'RESOLVIDAS': 'Resolvida',

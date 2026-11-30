@@ -24,6 +24,8 @@
 
     async recarregar(emitir = true) {
       this.registros = await this.adapter.getAll();
+      // a região é derivada do bairro a cada carga: alterar config.regioes vale sem reimportar
+      this.registros.forEach(r => { r.regiao = window.Schema.regiaoDe(r.bairro); });
       this.headers = (await this.adapter.getMeta('headers')) || [];
       this.ultimaAtualizacao = (await this.adapter.getMeta('ultimaAtualizacao')) || null;
       if (emitir) this._emit();

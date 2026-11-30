@@ -13,7 +13,7 @@
     relatorios: { page: 'page-relatorios', titulo: 'Relatórios' },
     admin: { page: 'page-admin', titulo: 'Administração' }
   };
-  const FILTROS_URL = ['q', 'numero', 'ano', 'bairro', 'situacao', 'subcategoria', 'membro', 'de', 'ate'];
+  const FILTROS_URL = ['q', 'numero', 'ano', 'regiao', 'bairro', 'situacao', 'subcategoria', 'membro', 'de', 'ate'];
 
   const App = {
     rota: 'visao',
@@ -90,7 +90,8 @@
         <div class="grid-charts" id="ov-charts">
           <section class="card chart-card"><h3>Evolução mensal</h3><p class="hint">Indicações ingressadas por mês</p><div class="chart-box" style="height:260px"><canvas id="ov-mensal"></canvas></div></section>
           <section class="card chart-card"><h3>Situação das indicações</h3><p class="hint">Conforme a lista do Trello</p><div class="chart-box" style="height:260px"><canvas id="ov-situacao"></canvas></div></section>
-          <section class="card chart-card wide"><h3>Bairros com mais indicações</h3><p class="hint">Top 10 — clique para ver as indicações</p><div class="chart-box"><canvas id="ov-bairros"></canvas></div></section>
+          <section class="card chart-card"><h3>Indicações por região</h3><p class="hint">Regiões do município — clique para ver as indicações</p><div class="chart-box" style="height:330px"><canvas id="ov-regiao"></canvas></div></section>
+          <section class="card chart-card"><h3>Bairros com mais indicações</h3><p class="hint">Top 10 — clique para ver as indicações</p><div class="chart-box"><canvas id="ov-bairros"></canvas></div></section>
         </div>
         <section class="card" id="ov-recentes"></section>`;
       $('#hero-form').addEventListener('submit', e => {
@@ -124,11 +125,12 @@
         this.kpi('Total de indicações', fmtNum(R.length), `${fmtNum(resolvidas)} resolvidas (${(resolvidas / R.length * 100).toFixed(1).replace('.', ',')}%)`, 'k-azul') +
         this.kpi('Por ano de ingresso', porAno.length ? `<span class="years">${porAno.map(a => `<span><em>${a.k}</em>${fmtNum(a.n)}</span>`).join('')}</span>` : '—',
           semAno ? `${fmtNum(semAno)} sem data de ingresso` : 'Data do SISCAM', 'k-verde') +
-        this.kpi('Bairros contemplados', fmtNum(bairros.size), `${fmtNum(R.filter(r => !r.bairro).length)} indicações sem bairro informado`, 'k-amarelo') +
+        this.kpi('Bairros contemplados', fmtNum(bairros.size), `em ${new Set(R.filter(r => r.regiao && r.regiao !== APP_CONFIG.regiaoNaoClassificada).map(r => r.regiao)).size} das ${APP_CONFIG.regioes.length} regiões · ${fmtNum(R.filter(r => !r.bairro).length)} sem bairro`, 'k-amarelo') +
         this.kpi('Última atualização', `<span class="sm">${Repo.ultimaAtualizacao ? fmtDateTimeNow(Repo.ultimaAtualizacao) : '—'}</span>`, urg ? `${urg} marcada(s) como urgente` : 'Última importação de CSV', 'k-azul2');
 
       Charts.evolucaoMensal('ov-mensal', R);
       Charts.porSituacao('ov-situacao', R);
+      Charts.distribRegiao('ov-regiao', R);
       Charts.rankingBairros('ov-bairros', R, 10);
 
       const rec = R.slice().sort((a, b) => (b.dataSiscam || b.dataProtocolo || '').localeCompare(a.dataSiscam || a.dataProtocolo || '')).slice(0, 6);

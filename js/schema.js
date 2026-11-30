@@ -144,6 +144,7 @@
       progresso,
       subcategoria: subcat,
       bairro,
+      regiao: S.regiaoDe(bairro),
       enderecoMaps: trimv(g('enderecoMaps')),
       fiscalizacoes: ['fisc1', 'fisc2', 'fisc3'].map((k, i) => dt(k, `${i + 1}ª Fiscalização`)).filter(Boolean),
       membros,
@@ -164,6 +165,24 @@
     rec._busca = U.norm([rec.nome, rec.controle, rec.siscam, rec.processo, rec.protocolo, rec.bairro,
       rec.subcategoria, rec.enderecoMaps, rec.ementa, rec.membros.join(' '), rec.situacao].join(' | '));
     return { rec };
+  };
+
+  let _mapaReg = null;
+  /** Região do município a partir do bairro (config.regioes). '' se não há bairro. */
+  S.regiaoDe = function (bairro) {
+    if (!bairro) return '';
+    if (!_mapaReg) {
+      _mapaReg = new Map();
+      CFG.regioes.forEach(r => r.bairros.forEach(b => { const k = U.norm(b); if (!_mapaReg.has(k)) _mapaReg.set(k, r.nome); }));
+    }
+    return _mapaReg.get(U.norm(bairro)) || CFG.regiaoNaoClassificada;
+  };
+  S.corRegiao = function (nome) {
+    const r = CFG.regioes.find(x => x.nome === nome); return r ? r.cor : '#9AA5B1';
+  };
+  S.totalBairrosRegiao = function (nome) {
+    const r = CFG.regioes.find(x => x.nome === nome);
+    return r ? new Set(r.bairros.map(U.norm)).size : 0;
   };
 
   /** Campos comparados para exibir "o que mudou" no resumo da importação. */

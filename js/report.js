@@ -24,9 +24,9 @@
     padrao() {
       return {
         titulo: '', abertura: '',
-        bairros: [], subcats: [], situacoes: [],
+        regioes: [], bairros: [], subcats: [], situacoes: [],
         de: '', ate: '', base: 'protocolo', q: '',
-        secoes: { situacao: true, subcat: true, bairros: true, logradouros: true, tabela: true },
+        secoes: { situacao: true, subcat: true, regioes: true, bairros: true, logradouros: true, tabela: true },
         ordem: 'data-asc', colNum: 'seq'
       };
     },
@@ -44,6 +44,7 @@
     filtrar(cfg) {
       const tokens = norm(cfg.q || '').split(' ').filter(Boolean);
       const lista = Repo.registros.filter(r => {
+        if (cfg.regioes.length && !cfg.regioes.includes(r.regiao || '__vazio')) return false;
         if (cfg.bairros.length && !cfg.bairros.includes(r.bairro || '__vazio')) return false;
         if (cfg.subcats.length && !cfg.subcats.includes(r.subcategoria || '__vazio')) return false;
         if (cfg.situacoes.length && !cfg.situacoes.includes(r.situacao)) return false;
@@ -80,7 +81,10 @@
       if (nomes.length === 1) t = nomes[0];
       else if (nomes.length === 2 || nomes.length === 3) t = nomes.slice(0, -1).join(', ') + ' e ' + nomes[nomes.length - 1];
       else if (nomes.length > 3) t = 'Bairros selecionados';
-      else t = 'Indicações do mandato';
+      else if (cfg.regioes.filter(x => x !== '__vazio').length) {
+        const rg = cfg.regioes.filter(x => x !== '__vazio').map(x => 'Região ' + x);
+        t = rg.length <= 2 ? rg.join(' e ') : 'Regiões selecionadas';
+      } else t = 'Indicações do mandato';
       const subs = cfg.subcats.filter(s => s !== '__vazio');
       if (subs.length && subs.length <= 2) t += ' · ' + subs.join(' e ');
       return t;
@@ -97,6 +101,7 @@
             <section class="card">
               <h2 class="card-title">1. Quais indicações entram</h2>
               <div class="rep-fields">
+                <div class="ms" data-k="regioes"><label>Região<select></select></label><div class="chips"></div></div>
                 <div class="ms" data-k="bairros"><label>Bairro<select></select></label><div class="chips"></div></div>
                 <div class="ms" data-k="subcats"><label>Subcategoria (assunto)<select></select></label><div class="chips"></div></div>
                 <div class="ms" data-k="situacoes"><label>Situação<select></select></label><div class="chips"></div></div>
@@ -115,6 +120,7 @@
                 <fieldset class="checks wide"><legend>Seções</legend>
                   <label class="ck"><input type="checkbox" data-s="situacao" checked> Situação das indicações</label>
                   <label class="ck"><input type="checkbox" data-s="subcat" checked> Distribuição por subcategoria</label>
+                  <label class="ck"><input type="checkbox" data-s="regioes" checked> Indicações por região <small>(se houver mais de uma)</small></label>
                   <label class="ck"><input type="checkbox" data-s="bairros" checked> Indicações por bairro <small>(se houver mais de um)</small></label>
                   <label class="ck"><input type="checkbox" data-s="logradouros" checked> Indicações por logradouro</label>
                   <label class="ck"><input type="checkbox" data-s="tabela" checked> Relação completa das indicações</label>
@@ -177,6 +183,7 @@
           (vazioRot ? `<option value="__vazio">${esc(vazioRot)}</option>` : '') +
           valores.map(v => `<option value="${esc(v)}">${esc(k === 'bairros' ? titulo(v) : v)}</option>`).join('');
       };
+      preencher('regioes', 'Todas as regiões (adicionar…)', Repo.distintos('regiao'), '(sem bairro informado)');
       preencher('bairros', 'Todos os bairros (adicionar…)', Repo.distintos('bairro'), '(sem bairro informado)');
       preencher('subcats', 'Todas as subcategorias (adicionar…)', Repo.distintos('subcategoria'), '(sem subcategoria)');
       preencher('situacoes', 'Todas as situações (adicionar…)', Repo.distintos('situacao'));
@@ -195,7 +202,7 @@
       if (!soResumo) {
         $$('.ms').forEach(ms => {
           const k = ms.dataset.k;
-          $('.chips', ms).innerHTML = c[k].map(v => `<span class="chip chip-outline">${esc(v === '__vazio' ? (k === 'bairros' ? 'sem bairro' : 'sem subcategoria') : (k === 'bairros' ? titulo(v) : v))}<button type="button" data-v="${esc(v)}" aria-label="Remover">✕</button></span>`).join('');
+          $('.chips', ms).innerHTML = c[k].map(v => `<span class="chip chip-outline">${esc(v === '__vazio' ? (k === 'subcats' ? 'sem subcategoria' : 'sem bairro') : (k === 'bairros' ? titulo(v) : v))}<button type="button" data-v="${esc(v)}" aria-label="Remover">✕</button></span>`).join('');
         });
       }
       const lista = this.filtrar(c);

@@ -46,6 +46,10 @@ python3 -m http.server 8000     # depois acesse http://localhost:8000
 
 Todos os caminhos são relativos e as bibliotecas estão na pasta `vendor/`, então funciona em subpasta sem ajustes.
 
+## Regiões do município
+
+As cinco regiões e seus bairros ficam em `js/config.js` (`regioes`). A região de cada indicação é derivada do bairro ao carregar a base, então alterar a lista vale sem reimportar o CSV. Ela aparece nos filtros da Pesquisa, das Estatísticas e dos Relatórios, no detalhe da indicação e nos gráficos. Bairro informado que não conste em nenhuma região aparece como “Não classificada” e é listado em Administração → Inconsistências. Muriqui consta em Pendotiba e em Leste na lista fornecida; fica em Pendotiba (a primeira).
+
 ## Relatórios em PDF
 
 Em **Relatórios**, filtre por bairro (vários), subcategoria (várias), situação, período (data de protocolo ou de ingresso no SISCAM) e palavra-chave; escolha quais seções entram, o título, o texto de abertura (ou deixe o automático) e a ordem da relação. O PDF (A4, no modelo do mandato, sem mapa) é gerado no navegador, com pré-visualização e download.

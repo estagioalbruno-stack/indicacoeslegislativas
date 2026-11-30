@@ -6,7 +6,7 @@
   const { $, $$, esc, norm, fmtNum, fmtDate } = U;
 
   const ESTADO_PADRAO = () => ({
-    q: '', numero: '', ano: '', bairro: '', situacao: '', subcategoria: '', membro: '',
+    q: '', numero: '', ano: '', regiao: '', bairro: '', situacao: '', subcategoria: '', membro: '',
     ordem: 'data', dir: 'desc', pagina: 1, porPagina: 25
   });
 
@@ -21,6 +21,7 @@
       const numSemZeros = num.replace(/^0+/, '');
       return lista.filter(r => {
         if (f.ano && String(r.ano) !== String(f.ano)) return false;
+        if (f.regiao) { if (f.regiao === '__vazio') { if (r.regiao) return false; } else if (r.regiao !== f.regiao) return false; }
         if (f.bairro) { if (f.bairro === '__vazio') { if (r.bairro) return false; } else if (r.bairro !== f.bairro) return false; }
         if (f.situacao && r.situacao !== f.situacao) return false;
         if (f.subcategoria) { if (f.subcategoria === '__vazio') { if (r.subcategoria) return false; } else if (r.subcategoria !== f.subcategoria) return false; }
@@ -60,6 +61,7 @@
           <div class="filters-grid">
             <label>Nº (controle, SISCAM, processo ou protocolo)<input id="f-numero" type="text" inputmode="numeric" placeholder="ex.: 1756 ou 7103/2026"></label>
             <label>Ano<select id="f-ano"></select></label>
+            <label>Região<select id="f-regiao"></select></label>
             <label>Bairro<select id="f-bairro"></select></label>
             <label>Assunto (subcategoria)<select id="f-subcategoria"></select></label>
             <label>Situação<select id="f-situacao"></select></label>
@@ -92,7 +94,7 @@
       const on = (sel, ev, fn) => $(sel).addEventListener(ev, fn);
       const read = U.debounce(() => { this.lerForm(); this.estado.pagina = 1; this.atualizar(); }, 160);
       on('#f-q', 'input', read); on('#f-numero', 'input', read);
-      ['#f-ano', '#f-bairro', '#f-subcategoria', '#f-situacao', '#f-membro'].forEach(s => on(s, 'change', read));
+      ['#f-ano', '#f-regiao', '#f-bairro', '#f-subcategoria', '#f-situacao', '#f-membro'].forEach(s => on(s, 'change', read));
       on('#f-ordem', 'change', () => { this.estado.ordem = $('#f-ordem').value; this.atualizar(); });
       on('#f-pp', 'change', () => { this.estado.porPagina = +$('#f-pp').value; this.estado.pagina = 1; this.atualizar(); });
       on('#f-dir', 'click', () => { this.estado.dir = this.estado.dir === 'asc' ? 'desc' : 'asc'; this.atualizar(); });
@@ -115,6 +117,7 @@
         el.value = atual;
       };
       fill('#f-ano', 'Todos', Repo.distintos('ano').sort((a, b) => b - a));
+      fill('#f-regiao', 'Todas', Repo.distintos('regiao'), opt('__vazio', '(sem bairro informado)'));
       fill('#f-bairro', 'Todos', Repo.distintos('bairro'), opt('__vazio', '(sem bairro informado)'));
       fill('#f-subcategoria', 'Todos', Repo.distintos('subcategoria'), opt('__vazio', '(sem subcategoria)'));
       fill('#f-situacao', 'Todas', Repo.distintos('situacao'));
@@ -126,13 +129,13 @@
     lerForm() {
       const e = this.estado;
       e.q = $('#f-q').value; e.numero = $('#f-numero').value; e.ano = $('#f-ano').value;
-      e.bairro = $('#f-bairro').value; e.subcategoria = $('#f-subcategoria').value;
+      e.regiao = $('#f-regiao').value; e.bairro = $('#f-bairro').value; e.subcategoria = $('#f-subcategoria').value;
       e.situacao = $('#f-situacao').value; e.membro = $('#f-membro').value;
     },
     syncForm() {
       const e = this.estado;
       const set = (s, v) => { const el = $(s); if (el) el.value = v == null ? '' : v; };
-      set('#f-q', e.q); set('#f-numero', e.numero); set('#f-ano', e.ano); set('#f-bairro', e.bairro);
+      set('#f-q', e.q); set('#f-numero', e.numero); set('#f-ano', e.ano); set('#f-regiao', e.regiao); set('#f-bairro', e.bairro);
       set('#f-subcategoria', e.subcategoria); set('#f-situacao', e.situacao); set('#f-membro', e.membro);
       set('#f-ordem', e.ordem); set('#f-pp', e.porPagina);
       const d = $('#f-dir'); if (d) d.textContent = e.dir === 'asc' ? '↑ Crescente' : '↓ Decrescente';
@@ -236,7 +239,7 @@
           <div>
             <span class="eyebrow">Indicação nº ${esc(rec.controle || rec.numeroTitulo || '—')}${rec.urgente ? ' · <b class="urg">URGENTE</b>' : ''}</span>
             <h2>${esc(rec.titulo)}</h2>
-            <div class="dlg-chips">${Search.chipSituacao(rec.situacao)}${rec.subcategoria ? `<span class="chip chip-outline">${esc(rec.subcategoria)}</span>` : ''}${rec.bairro ? `<span class="chip chip-outline">${esc(rec.bairro)}</span>` : ''}</div>
+            <div class="dlg-chips">${Search.chipSituacao(rec.situacao)}${rec.subcategoria ? `<span class="chip chip-outline">${esc(rec.subcategoria)}</span>` : ''}${rec.regiao ? `<span class="chip" style="--c:${Schema.corRegiao(rec.regiao)}">Região ${esc(rec.regiao)}</span>` : ''}${rec.bairro ? `<span class="chip chip-outline">${esc(rec.bairro)}</span>` : ''}</div>
           </div>
           <button class="icon-btn" id="dlg-x" aria-label="Fechar">✕</button>
         </div>
@@ -253,6 +256,7 @@
             ${campo('Lista no Trello', esc(rec.lista))}
           </dl></section>
           <section><h3>Localização</h3><dl class="dl">
+            ${campo('Região', esc(rec.regiao))}
             ${campo('Bairro', esc(rec.bairro))}
             ${campo('Endereço', esc(rec.enderecoMaps) + (mapsUrl ? ` <a class="lnk" href="${mapsUrl}" target="_blank" rel="noopener">Abrir no Google Maps ↗</a>` : ''), 'wide')}
           </dl></section>

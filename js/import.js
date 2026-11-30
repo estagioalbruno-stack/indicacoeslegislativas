@@ -130,6 +130,7 @@
     const add = (id, titulo, desc, lista) => grupos.push({ id, titulo, desc, lista });
 
     add('sem-bairro', 'Sem bairro', 'Indicações sem o campo BAIRRO preenchido (não aparecem nos gráficos por bairro).', R.filter(r => !r.bairro));
+    add('sem-regiao', 'Bairro fora das regiões cadastradas', 'Bairro informado que não consta em nenhuma região (config.js). Aparece como “Não classificada”.', R.filter(r => r.bairro && r.regiao === APP_CONFIG.regiaoNaoClassificada));
     add('sem-data', 'Sem data de ingresso (SISCAM/protocolo)', 'Não entram nos gráficos de evolução anual e mensal.', R.filter(r => !r.dataSiscam && !r.dataProtocolo));
     add('sem-siscam', 'Sem número SISCAM', 'Indicações sem número no SISCAM.', R.filter(r => !r.siscam));
     add('sem-endereco', 'Sem endereço (ENDEREÇO MAPS)', 'Não poderão ser localizadas por endereço.', R.filter(r => !r.enderecoMaps));

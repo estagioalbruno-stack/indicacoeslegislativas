@@ -149,7 +149,7 @@
       const lab = doc.splitTextToSize(san(it.k), lw)[0];
       doc.text(lab, M, y + 2.7);
       setFill(doc, C.trilho); doc.roundedRect(bx, y, bw, 3.6, 1.2, 1.2, 'F');
-      setFill(doc, it.cinza ? C.cinza : cor);
+      setFill(doc, it.cinza ? C.cinza : (it.rgb || cor));
       doc.roundedRect(bx, y, Math.max(1.8, bw * it.n / max), 3.6, 1.2, 1.2, 'F');
       doc.setFont('helvetica', 'bold'); setText(doc, C.azul);
       doc.text(fmtNum(it.n).replace(/ /g, ' '), W - M, y + 2.9, { align: 'right' });
@@ -172,8 +172,11 @@
   function textoAbertura(lista, cfg, logr) {
     const R = window.Report, n = lista.length;
     const bairros = cfg.bairros.filter(b => b !== '__vazio').map(R.titulo);
+    const regs = cfg.regioes.filter(x => x !== '__vazio');
     let local;
-    if (bairros.length === 1) local = `No bairro de **${bairros[0]}**`;
+    if (!bairros.length && regs.length === 1) local = `Na **Região ${regs[0]}**`;
+    else if (!bairros.length && regs.length > 1 && regs.length <= 4) local = `Nas regiões **${juntar(regs)}**`;
+    else if (bairros.length === 1) local = `No bairro de **${bairros[0]}**`;
     else if (bairros.length > 1 && bairros.length <= 4) local = `Nos bairros de **${juntar(bairros)}**`;
     else if (bairros.length > 4) local = `Em **${bairros.length} bairros selecionados**`;
     else local = 'No município de **Niterói**';
@@ -248,6 +251,17 @@
       y = barras(doc, y, 'Distribuição por subcategoria', itens, C.verde,
         vazias ? 'Subcategoria conforme o campo do Trello; “não informada” = cartões sem subcategoria preenchida.' : '');
     }
+    const regsLista = countBy(lista.filter(r => r.regiao), r => r.regiao);
+    if (cfg.secoes.regioes && regsLista.length > 1) {
+      const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      const itens = regsLista.map(x => {
+        const nb = new Set(lista.filter(r => r.regiao === x.k && r.bairro).map(r => r.bairro)).size, tot = Schema.totalBairrosRegiao(x.k);
+        return { k: tot ? `Região ${x.k} (${nb} de ${tot} bairros)` : x.k, n: x.n, rgb: hex(Schema.corRegiao(x.k)) };
+      });
+      const sb = lista.filter(r => !r.regiao).length;
+      if (sb) itens.push({ k: 'Bairro não informado', n: sb, cinza: true });
+      y = barras(doc, y, 'Indicações por região', itens, C.azul);
+    }
     if (cfg.secoes.bairros && nBairros > 1) {
       const b = countBy(lista, r => r.bairro ? R.titulo(r.bairro) : '\u0000');
       const inf = b.filter(x => x.k !== '\u0000'), vz = b.find(x => x.k === '\u0000');
@@ -291,6 +305,7 @@
     // --- notas ---
     const notas = [];
     const filtros = [];
+    if (cfg.regioes.length) filtros.push('região: ' + juntar(cfg.regioes.map(x => x === '__vazio' ? 'sem bairro' : x)));
     if (cfg.bairros.length) filtros.push('bairro: ' + juntar(cfg.bairros.map(b => b === '__vazio' ? 'sem bairro' : R.titulo(b))));
     if (cfg.subcats.length) filtros.push('subcategoria: ' + juntar(cfg.subcats.map(s => s === '__vazio' ? 'sem subcategoria' : s)));
     if (cfg.situacoes.length) filtros.push('situação: ' + juntar(cfg.situacoes));

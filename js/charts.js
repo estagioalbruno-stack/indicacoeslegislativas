@@ -29,7 +29,7 @@
 
   const Charts = {
     instancias: {},
-    filtros: { ano: '', de: '', ate: '', bairro: '', situacao: '', subcategoria: '' },
+    filtros: { ano: '', de: '', ate: '', regiao: '', bairro: '', situacao: '', subcategoria: '' },
     ctx: 'visao', // 'estatisticas' => cliques herdam os filtros da página; 'visao' => sem filtros
 
     /** Filtros herdados pelos cliques (somente na página Estatísticas). */
@@ -72,7 +72,7 @@
           labels: contagem.map(x => x.k),
           datasets: [{
             data: contagem.map(x => x.n),
-            backgroundColor: contagem.map(x => x.k === NAO_INFORMADO || x._outros ? PAL.cinza : (cor || PAL.azul)),
+            backgroundColor: contagem.map(x => x.cor || (x.k === NAO_INFORMADO || x._outros ? PAL.cinza : (cor || PAL.azul))),
             borderRadius: 4, maxBarThickness: 22
           }]
         },
@@ -89,7 +89,7 @@
           onClick: (e, els) => {
             if (!els.length || !campo) return;
             const x = contagem[els[0].index]; if (x._outros) return;
-            Charts.abrirPesquisa(campo, x.k);
+            Charts.abrirPesquisa(campo, x.valor != null ? x.valor : x.k);
           },
           onHover: (e, els) => { e.native.target.style.cursor = (els.length && campo) ? 'pointer' : 'default'; },
           ...(extra || {})
@@ -176,6 +176,55 @@
       });
     },
 
+    /** Indicações por região (rosca), com as cores de cada região. */
+    distribRegiao(id, lista) {
+      const c = countBy(lista.filter(r => r.regiao), r => r.regiao);
+      if (!c.length) return this.desenhar(id, null, 'Nenhum bairro informado nos registros filtrados.');
+      const total = c.reduce((s, x) => s + x.n, 0);
+      this.desenhar(id, {
+        type: 'doughnut',
+        data: { labels: c.map(x => x.k), datasets: [{ data: c.map(x => x.n), backgroundColor: c.map(x => Schema.corRegiao(x.k)), borderColor: '#fff', borderWidth: 2 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '58%',
+          plugins: { legend: { position: 'right', labels: { boxWidth: 10 } }, tooltip: { callbacks: { label: x => ` ${fmtNum(x.raw)} (${(x.raw / total * 100).toFixed(1).replace('.', ',')}%)` } } },
+          onClick: (e, els) => { if (els.length) Charts.abrirPesquisa('regiao', c[els[0].index].k); },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; }
+        }
+      });
+    },
+
+    /** Ranking de regiões, informando quantos bairros de cada região foram contemplados. */
+    rankingRegioes(id, lista) {
+      const c = countBy(lista.filter(r => r.regiao), r => r.regiao).map(x => {
+        const bairros = new Set(lista.filter(r => r.regiao === x.k && r.bairro).map(r => r.bairro)).size;
+        const tot = Schema.totalBairrosRegiao(x.k);
+        return { k: tot ? `${x.k} (${bairros} de ${tot} bairros)` : x.k, valor: x.k, n: x.n, cor: Schema.corRegiao(x.k) };
+      });
+      this.barrasH(id, c, { campo: 'regiao', altura: Math.max(170, c.length * 40 + 50) });
+    },
+
+    /** Situação das indicações em cada região (barras empilhadas). */
+    situacaoPorRegiao(id, lista) {
+      const regs = countBy(lista.filter(r => r.regiao), r => r.regiao).map(x => x.k);
+      if (!regs.length) return this.desenhar(id, null, 'Sem dados para os filtros selecionados.');
+      const sits = countBy(lista, r => r.situacao).map(x => x.k);
+      this.desenhar(id, {
+        type: 'bar',
+        data: {
+          labels: regs,
+          datasets: sits.map(s => ({ label: s, backgroundColor: APP_CONFIG.situacaoCores[s] || PAL.azul3, borderRadius: 3,
+            data: regs.map(rg => lista.filter(r => r.regiao === rg && r.situacao === s).length) }))
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: x => ` ${x.dataset.label}: ${fmtNum(x.raw)}` } } },
+          scales: { x: { stacked: true, grid: { color: PAL.grade }, ticks: { precision: 0 } }, y: { stacked: true, grid: { display: false } } },
+          onClick: (e, els) => { if (els.length) Search.irPara({ ...Charts.filtrosCtx(), regiao: regs[els[0].index], situacao: sits[els[0].datasetIndex] }); },
+          onHover: (e, els) => { e.native.target.style.cursor = els.length ? 'pointer' : 'default'; }
+        }
+      });
+    },
+
     rankingBairros(id, lista, n) {
       const c = countBy(lista.filter(r => r.bairro), r => r.bairro).slice(0, n || 15);
       this.barrasH(id, c, { campo: 'bairro', cor: PAL.verde });
@@ -215,6 +264,7 @@
             <label>Ano<select id="s-ano"></select></label>
             <label>De<input type="date" id="s-de"></label>
             <label>Até<input type="date" id="s-ate"></label>
+            <label>Região<select id="s-regiao"></select></label>
             <label>Bairro<select id="s-bairro"></select></label>
             <label>Situação<select id="s-situacao"></select></label>
             <label>Subcategoria<select id="s-subcategoria"></select></label>
@@ -224,14 +274,17 @@
         <div class="grid-charts">
           <section class="card chart-card"><h3>Evolução anual</h3><p class="hint">Por data de ingresso no SISCAM</p><div class="chart-box" style="height:260px"><canvas id="ch-anual"></canvas></div></section>
           <section class="card chart-card"><h3>Evolução mensal</h3><p class="hint">Indicações ingressadas por mês</p><div class="chart-box" style="height:260px"><canvas id="ch-mensal"></canvas></div></section>
+          <section class="card chart-card"><h3>Distribuição por região</h3><p class="hint">Regiões do município, conforme o bairro da indicação</p><div class="chart-box" style="height:300px"><canvas id="ch-regiao"></canvas></div></section>
+          <section class="card chart-card"><h3>Situação por região</h3><p class="hint">Indicações resolvidas, não resolvidas e demais, em cada região</p><div class="chart-box" style="height:300px"><canvas id="ch-regiao-sit"></canvas></div></section>
+          <section class="card chart-card wide"><h3>Ranking de regiões</h3><p class="hint">Número de indicações e de bairros contemplados em cada região</p><div class="chart-box"><canvas id="ch-regiao-rank"></canvas></div></section>
           <section class="card chart-card"><h3>Distribuição por bairro</h3><p class="hint">Principais bairros e demais agrupados</p><div class="chart-box" style="height:300px"><canvas id="ch-bairro-pizza"></canvas></div></section>
           <section class="card chart-card"><h3>Distribuição por situação</h3><p class="hint">Conforme a lista do Trello</p><div class="chart-box" style="height:300px"><canvas id="ch-situacao"></canvas></div></section>
           <section class="card chart-card wide"><h3>Ranking de bairros</h3><p class="hint">15 bairros com mais indicações</p><div class="chart-box"><canvas id="ch-bairro-rank"></canvas></div></section>
           <section class="card chart-card wide"><h3>Distribuição por assunto (subcategoria)</h3><p class="hint">Campo SUBCATEGORIA da planilha; “Não informado” = indicações sem subcategoria</p><div class="chart-box"><canvas id="ch-subcat"></canvas></div></section>
         </div>`;
-      const ids = { ano: 's-ano', de: 's-de', ate: 's-ate', bairro: 's-bairro', situacao: 's-situacao', subcategoria: 's-subcategoria' };
+      const ids = { ano: 's-ano', de: 's-de', ate: 's-ate', regiao: 's-regiao', bairro: 's-bairro', situacao: 's-situacao', subcategoria: 's-subcategoria' };
       Object.entries(ids).forEach(([k, id]) => $('#' + id).addEventListener('change', () => { this.filtros[k] = $('#' + id).value; this.atualizar(); }));
-      $('#s-limpar').addEventListener('click', () => { this.filtros = { ano: '', de: '', ate: '', bairro: '', situacao: '', subcategoria: '' }; this.syncForm(); this.atualizar(); });
+      $('#s-limpar').addEventListener('click', () => { this.filtros = { ano: '', de: '', ate: '', regiao: '', bairro: '', situacao: '', subcategoria: '' }; this.syncForm(); this.atualizar(); });
     },
 
     popularFiltros() {
@@ -239,6 +292,7 @@
       const opt = (v, t) => `<option value="${esc(v)}">${esc(t == null ? v : t)}</option>`;
       const fill = (id, todos, vals, extra) => { const el = $('#' + id), a = el.value; el.innerHTML = opt('', todos) + (extra || '') + vals.map(v => opt(v)).join(''); el.value = a; };
       fill('s-ano', 'Todos', Repo.distintos('ano').sort((a, b) => b - a));
+      fill('s-regiao', 'Todas', Repo.distintos('regiao'), opt('__vazio', '(sem bairro)'));
       fill('s-bairro', 'Todos', Repo.distintos('bairro'), opt('__vazio', '(sem bairro)'));
       fill('s-situacao', 'Todas', Repo.distintos('situacao'));
       fill('s-subcategoria', 'Todas', Repo.distintos('subcategoria'), opt('__vazio', '(sem subcategoria)'));
@@ -246,7 +300,7 @@
     },
     syncForm() {
       const f = this.filtros;
-      [['ano', 's-ano'], ['de', 's-de'], ['ate', 's-ate'], ['bairro', 's-bairro'], ['situacao', 's-situacao'], ['subcategoria', 's-subcategoria']]
+      [['ano', 's-ano'], ['de', 's-de'], ['ate', 's-ate'], ['regiao', 's-regiao'], ['bairro', 's-bairro'], ['situacao', 's-situacao'], ['subcategoria', 's-subcategoria']]
         .forEach(([k, id]) => { const el = $('#' + id); if (el) el.value = f[k]; });
     },
 
@@ -258,6 +312,9 @@
       $('#s-resumo').textContent = `${fmtNum(lista.length)} de ${fmtNum(Repo.registros.length)} indicações consideradas`;
       this.evolucaoAnual('ch-anual', lista);
       this.evolucaoMensal('ch-mensal', lista);
+      this.distribRegiao('ch-regiao', lista);
+      this.situacaoPorRegiao('ch-regiao-sit', lista);
+      this.rankingRegioes('ch-regiao-rank', lista);
       this.distribBairro('ch-bairro-pizza', lista);
       this.porSituacao('ch-situacao', lista);
       this.rankingBairros('ch-bairro-rank', lista, 15);
