@@ -1,0 +1,3 @@
+Esta pasta recebe o arquivo "indicacoes.json" (base publicada).
+Gere o arquivo em Administração > "Gerar arquivo para publicar" e envie-o para ESTA pasta no GitHub.
+Nome exato: indicacoes.json

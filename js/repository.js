@@ -55,7 +55,26 @@
       await this.adapter.setMeta('headers', uniao);
       await this.adapter.setMeta('ultimaAtualizacao', agora);
       await this.adapter.addLog({ ...log, data: agora });
+      await this.adapter.setMeta('localAlterado', true); // há dados locais ainda não publicados
       await this.recarregar();
+    },
+
+    /** Substitui toda a base (usado ao carregar a base publicada). */
+    async substituirBase({ registros, headers, quando, log }) {
+      await this.adapter.clear();
+      await this.adapter.bulkPut(registros.map(r => ({ ...r, _criadoEm: quando, _atualizadoEm: quando })));
+      await this.adapter.setMeta('headers', headers);
+      await this.adapter.setMeta('ultimaAtualizacao', quando);
+      await this.adapter.setMeta('publicadaEm', quando);
+      await this.adapter.setMeta('localAlterado', false);
+      await this.adapter.addLog({ ...log, data: new Date().toISOString() });
+      await this.recarregar(false);
+    },
+
+    /** Marca a base local como publicada (após gerar o arquivo para o repositório). */
+    async marcarPublicada(quando) {
+      await this.adapter.setMeta('publicadaEm', quando);
+      await this.adapter.setMeta('localAlterado', false);
     },
 
     async limpar() {

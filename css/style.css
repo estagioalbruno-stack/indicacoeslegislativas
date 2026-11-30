@@ -291,6 +291,10 @@ label.ck input { width: 17px; height: 17px; accent-color: var(--verde); }
 .small { font-size: .8rem; }
 .rep-frame { width: 100%; height: min(80vh, 900px); border: 1px solid var(--linha); border-radius: 10px; background: #EEF1F4; }
 
+.pub-passos { margin: 12px 0; padding-left: 20px; display: grid; gap: 6px; }
+.pub-banner { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 0; margin-bottom: 20px; }
+.pub-banner .btn-row { margin: 0; }
+
 /* ---------- Mapa ---------- */
 .map-card { padding: 10px; }
 .map-frame { position: relative; width: 100%; height: clamp(420px, 72vh, 820px); border-radius: 10px; overflow: hidden; background: #E9EEF2; }

@@ -14,8 +14,8 @@
         <header class="page-head"><div><h1>Administração</h1><p class="lede">Importe o CSV exportado do Trello (Amazing Fields), confira o resumo das alterações e confirme.</p></div></header>
 
         <div class="notice">
-          <strong>Versão estática — dados locais.</strong>
-          Os dados ficam salvos <u>neste navegador</u> (IndexedDB) e <u>não são compartilhados</u> com outros computadores ou usuários.
+          <strong>Versão estática.</strong>
+          O que você importa fica salvo <u>neste navegador</u> (IndexedDB). Para que <u>outros computadores</u> vejam os mesmos dados, use a seção <b>Publicar para outros computadores</b> abaixo.
           Não há login: esta área não oferece controle de acesso. Para uso compartilhado e seguro, será necessária a futura versão com servidor e banco de dados.
           <span id="adm-storage"></span>
         </div>
@@ -31,6 +31,21 @@
             <input type="file" id="file" accept=".csv,text/csv,.txt" hidden>
           </div>
           <div id="imp-area"></div>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">2. Publicar para outros computadores</h2>
+          <div id="adm-pub-status"></div>
+          <p class="muted">Gera um arquivo com a base atual para você enviar ao repositório do GitHub. Depois disso, o site carrega esses dados sozinho em qualquer computador ou celular.</p>
+          <label class="ck"><input type="checkbox" id="pub-sem-membros" checked> Remover a coluna “Members” (usuários do Trello) do arquivo publicado</label>
+          <div class="btn-row"><button class="btn btn-primary" id="pub-gerar" type="button">Gerar arquivo para publicar</button></div>
+          <ol class="pub-passos">
+            <li>Clique em <b>Gerar arquivo para publicar</b> (baixa o <code>indicacoes.json</code>).</li>
+            <li>No GitHub, abra o repositório e entre na pasta <code>data</code>, depois clique em <b>Add file → Upload files</b>.</li>
+            <li>Arraste o <code>indicacoes.json</code> (nome exato; ao atualizar, ele substitui o anterior) e clique em <b>Commit changes</b>.</li>
+            <li>Em 1 a 2 minutos o site publicado passa a mostrar os novos dados em todos os computadores (use Ctrl+F5 se não atualizar).</li>
+          </ol>
+          <p class="muted small">Atenção: em repositório público, o arquivo também é público. Ele contém as indicações (título, ementa, endereço, bairro, números e datas).</p>
         </section>
 
         <section class="card">
@@ -65,6 +80,13 @@
         Importer.exportarCSV();
       });
       $('#adm-clear').addEventListener('click', () => this.confirmarLimpeza());
+      $('#pub-gerar').addEventListener('click', async () => {
+        if (!Repo.registros.length) return U.toast('A base está vazia — nada para publicar.', 'warn');
+        const r = await Publicada.gerar({ semColaboradores: $('#pub-sem-membros').checked });
+        U.download('indicacoes.json', r.texto, 'application/json;charset=utf-8');
+        U.toast(`Arquivo gerado com ${fmtNum(r.total)} indicações. Envie-o para a pasta data/ do repositório.`, 'ok');
+        this.atualizar();
+      });
     },
 
     /** Atualiza cartões de status, histórico e inconsistências. */
@@ -75,6 +97,11 @@
         <div class="stat"><span>Registros na base</span><b>${fmtNum(Repo.registros.length)}</b></div>
         <div class="stat"><span>Última atualização</span><b class="sm">${Repo.ultimaAtualizacao ? fmtDateTimeNow(Repo.ultimaAtualizacao) : 'Nunca importado'}</b></div>
         <div class="stat"><span>Colunas preservadas</span><b>${Repo.headers.length || '—'}</b></div>`;
+
+      const pi = Publicada.info;
+      $('#adm-pub-status').innerHTML = pi
+        ? `<div class="alert alert-ok">Base publicada encontrada no site: <b>${fmtNum(pi.total)}</b> indicações, gerada em ${fmtDateTimeNow(pi.geradoEm)}${pi.semColaboradores ? ' (sem a coluna Members)' : ''}.</div>`
+        : `<div class="alert alert-warn">Nenhuma base publicada encontrada neste site (<code>data/indicacoes.json</code>). Os dados ficam apenas neste navegador até você publicar o arquivo.</div>`;
 
       const logs = await Repo.historico();
       $('#adm-hist').innerHTML = logs.length ? `<div class="table-wrap"><table class="tbl"><thead><tr><th>Data</th><th>Arquivo</th><th class="r">Linhas</th><th class="r">Novos</th><th class="r">Atualizados</th><th class="r">Ignorados</th><th class="r">Erros</th><th class="r">Total na base</th></tr></thead><tbody>

@@ -46,6 +46,15 @@ python3 -m http.server 8000     # depois acesse http://localhost:8000
 
 Todos os caminhos são relativos e as bibliotecas estão na pasta `vendor/`, então funciona em subpasta sem ajustes.
 
+## Usar em vários computadores (base publicada)
+
+Os dados importados ficam no navegador de quem importou. Para todos verem a mesma base:
+1. Importe o CSV em **Administração** e clique em **Gerar arquivo para publicar** (baixa `indicacoes.json`; por padrão sem a coluna Members).
+2. No GitHub, entre na pasta `data` do repositório → **Add file → Upload files** → envie `indicacoes.json` → **Commit changes**.
+3. Em 1–2 minutos, qualquer computador que abrir o site carrega a base sozinho (Ctrl+F5 se não atualizar).
+
+Se um navegador tiver importações locais ainda não publicadas e sair uma base publicada mais nova, a plataforma mostra um aviso e deixa escolher entre usar a publicada ou manter os dados locais. Em repositório público, o arquivo também é público.
+
 ## Regiões do município
 
 As cinco regiões e seus bairros ficam em `js/config.js` (`regioes`). A região de cada indicação é derivada do bairro ao carregar a base, então alterar a lista vale sem reimportar o CSV. Ela aparece nos filtros da Pesquisa, das Estatísticas e dos Relatórios, no detalhe da indicação e nos gráficos. Bairro informado que não conste em nenhuma região aparece como “Não classificada” e é listado em Administração → Inconsistências. Muriqui consta em Pendotiba e em Leste na lista fornecida; fica em Pendotiba (a primeira).
@@ -69,7 +78,7 @@ Regras: cada registro é identificado pelo **link do cartão do Trello** (único
 
 ## Limitações da versão estática
 
-- Os dados ficam **no navegador** de quem importou; não são compartilhados entre computadores/usuários. Limpar dados do site apaga a base (exporte CSV como backup).
+- Os dados importados ficam no navegador de quem importou; para compartilhar, publique o arquivo `data/indicacoes.json` (ver acima). Limpar dados do site apaga a cópia local (exporte CSV como backup).
 - **Não há login** nem controle de acesso, e a plataforma não simula um. Qualquer pessoa com o link vê a interface (a base só existe no navegador de quem importou).
 - O CSV não traz **região** nem **população/votos por bairro** (esses dados do Looker Studio vinham de outras fontes).
 - As colunas Latitude/Longitude/Address/Location vêm **vazias** do Trello; por isso o mapa é por iframe. Um mapa próprio exigiria geocodificar `ENDEREÇO MAPS`.

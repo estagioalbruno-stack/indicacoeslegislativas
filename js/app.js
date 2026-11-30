@@ -22,6 +22,7 @@
       try {
         Search.init(); Charts.initPagina(); MapaPage.init(); Report.init(); Admin.init(); this.initVisao();
         await Repo.init();
+        await Publicada.verificar(); // carrega a base publicada no repositório, se houver
       } catch (e) {
         console.error(e);
         $('#boot-error').hidden = false;
@@ -44,7 +45,19 @@
       Search.atualizar();
       Charts.atualizar();
       Admin.atualizar();
+      this.bannerPublicacao();
       $('#sb-total').textContent = Repo.registros.length ? `${fmtNum(Repo.registros.length)} indicações na base` : 'Base vazia';
+    },
+
+    /** Aviso quando existe uma base publicada mais nova e há dados locais ainda não publicados. */
+    bannerPublicacao() {
+      const el = $('#pub-banner'); if (!el) return;
+      const p = Publicada.pendente;
+      if (!p) { el.innerHTML = ''; return; }
+      el.innerHTML = `<div class="alert alert-warn pub-banner"><div><strong>Há uma base publicada mais nova</strong> (${fmtDateTimeNow(p.geradoEm)}), mas este navegador tem importações que ainda não foram publicadas. Se usar a base publicada, os dados locais serão substituídos.</div>
+        <div class="btn-row"><button class="btn btn-primary btn-sm" id="pub-usar" type="button">Usar a base publicada</button><button class="btn btn-ghost btn-sm" id="pub-manter" type="button">Manter meus dados locais</button></div></div>`;
+      $('#pub-usar').onclick = async () => { await Publicada.aplicar(p); await Repo.recarregar(); U.toast('Base publicada carregada.', 'ok'); };
+      $('#pub-manter').onclick = async () => { await Publicada.manterLocal(); this.bannerPublicacao(); };
     },
 
     navegar() {
